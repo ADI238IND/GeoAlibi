@@ -12,7 +12,8 @@ for pair in json.loads(manifest.read_text())['pairs']:
     for side in ('A','B'):
         raw=(root/side/pair['file']).read_bytes()
         digest=hashlib.sha256(raw).hexdigest()
-        assert digest==pair[side+'_sha256'], 'Original image hash mismatch'
+        if digest != pair[side+'_sha256']:
+            raise ValueError('Original image hash mismatch')
         hashes[side]=digest
         with Image.open(root/side/pair['file']) as image: arrays.append(np.asarray(image.convert('RGB')))
     zero=np.zeros(arrays[0].shape[:2],np.uint8)
